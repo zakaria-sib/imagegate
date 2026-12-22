@@ -1,0 +1,7 @@
+*.key
+*-admin.txt
+pki/
+keys/
+.env
+Thumbs.db
+.vscode/
