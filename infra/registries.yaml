@@ -1,0 +1,4 @@
+configs:
+  "harbor.imagegate.local":
+    tls:
+      ca_file: /etc/rancher/k3s/imagegate-ca.crt

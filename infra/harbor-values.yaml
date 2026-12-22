@@ -1,0 +1,14 @@
+expose:
+  type: ingress
+  tls:
+    enabled: true
+    certSource: secret
+    secret:
+      secretName: harbor-tls
+  ingress:
+    className: traefik
+    hosts:
+      core: harbor.imagegate.local
+externalURL: https://harbor.imagegate.local
+trivy:
+  enabled: true

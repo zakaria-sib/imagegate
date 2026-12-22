@@ -1,0 +1,11 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: attack-unsigned
+  namespace: demo
+spec:
+  containers:
+  - name: app
+    image: harbor.imagegate.local/prod/nginx:test
+    securityContext:
+      runAsNonRoot: true

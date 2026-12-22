@@ -1,0 +1,18 @@
+apiVersion: policies.kyverno.io/v1
+kind: ValidatingPolicy
+metadata:
+  name: restrict-registry
+spec:
+  validationActions: [Deny]
+  matchConstraints:
+    resourceRules:
+    - apiGroups: ['']
+      apiVersions: ['v1']
+      operations: ['CREATE', 'UPDATE']
+      resources: ['pods']
+    namespaceSelector:
+      matchLabels:
+        kubernetes.io/metadata.name: demo
+  validations:
+  - expression: "object.spec.containers.all(c, c.image.startsWith('harbor.imagegate.local/prod/'))"
+    message: "Images must come from harbor.imagegate.local/prod/"

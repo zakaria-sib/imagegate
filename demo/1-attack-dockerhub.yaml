@@ -1,0 +1,11 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: attack-dockerhub
+  namespace: demo
+spec:
+  containers:
+  - name: app
+    image: nginx:alpine
+    securityContext:
+      runAsNonRoot: true
