@@ -1,0 +1,55 @@
+name: build-scan-sign
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'apps/good/**'
+      - '.github/workflows/build-scan-sign.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-scan-sign:
+    runs-on: [self-hosted, imagegate]
+    env:
+      IMAGE: harbor.imagegate.local/prod/app-good
+      TAG: ci-${{ github.run_number }}
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Build image
+        run: docker build -t "$IMAGE:$TAG" apps/good
+
+      - name: Scan with Trivy (fail on CRITICAL)
+        run: trivy image --no-progress --exit-code 1 --severity CRITICAL "$IMAGE:$TAG"
+
+      - name: Log in to Harbor
+        env:
+          HARBOR_USERNAME: ${{ secrets.HARBOR_USERNAME }}
+          HARBOR_PASSWORD: ${{ secrets.HARBOR_PASSWORD }}
+        run: echo "$HARBOR_PASSWORD" | docker login harbor.imagegate.local -u "$HARBOR_USERNAME" --password-stdin
+
+      - name: Push image
+        run: |
+          docker push "$IMAGE:$TAG"
+          DIGEST_REF=$(docker inspect --format='{{index .RepoDigests 0}}' "$IMAGE:$TAG")
+          echo "DIGEST_REF=$DIGEST_REF" >> "$GITHUB_ENV"
+          echo "Pushed $DIGEST_REF"
+
+      - name: Sign with cosign (by digest)
+        env:
+          COSIGN_KEY: ${{ secrets.COSIGN_KEY }}
+          COSIGN_PASSWORD: ${{ secrets.COSIGN_PASSWORD }}
+        run: cosign sign --yes --key env://COSIGN_KEY --new-bundle-format=false --use-signing-config=false "$DIGEST_REF"
+
+      - name: Verify signature
+        run: cosign verify --key policies/cosign.pub "$DIGEST_REF" > /dev/null && echo "Signature verified"
+
+      - name: Log out of Harbor
+        if: always()
+        run: docker logout harbor.imagegate.local
