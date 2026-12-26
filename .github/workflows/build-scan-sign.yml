@@ -41,6 +41,23 @@ jobs:
           echo "DIGEST_REF=$DIGEST_REF" >> "$GITHUB_ENV"
           echo "Pushed $DIGEST_REF"
 
+      - name: Wait for Harbor scan to finish
+        env:
+          HARBOR_USERNAME: ${{ secrets.HARBOR_USERNAME }}
+          HARBOR_PASSWORD: ${{ secrets.HARBOR_PASSWORD }}
+        run: |
+          DIGEST="${DIGEST_REF#*@}"
+          URL="https://harbor.imagegate.local/api/v2.0/projects/prod/repositories/app-good/artifacts/${DIGEST}?with_scan_overview=true"
+          for i in $(seq 1 60); do
+            STATUS=$(curl -s -u "$HARBOR_USERNAME:$HARBOR_PASSWORD" "$URL" \
+              | python3 -c 'import sys,json; so=json.load(sys.stdin).get("scan_overview") or {}; print(next(iter(so.values()), {}).get("scan_status", "None"))')
+            echo "Attempt $i: Harbor scan status = $STATUS"
+            if [ "$STATUS" = "Success" ]; then exit 0; fi
+            if [ "$STATUS" = "Error" ]; then echo "Harbor scan failed"; exit 1; fi
+            sleep 5
+          done
+          echo "Timed out waiting for Harbor scan"; exit 1
+
       - name: Sign with cosign (by digest)
         env:
           COSIGN_KEY: ${{ secrets.COSIGN_KEY }}
