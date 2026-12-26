@@ -31,8 +31,8 @@ spec:
       key:
         data: |
           -----BEGIN PUBLIC KEY-----
-          MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEl14PxOajpaKm5rOLpOz0+deQJRff
-          BjEEzE+qQ1qlecpjyCpGGuNBKl6xvkZDIUI06NV/AVs9WW77Xjh/7K71Ew==
+          MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEOlSO3cR9IAeGXra4Ff/oqfECE6+G
+          9T2CFZItIWO2wNXxkvsxOWDCisPFPG6ZVMjsv3ZxaOwe9Rt+H9VP8cR7PA==
           -----END PUBLIC KEY-----
       ctlog:
         insecureIgnoreTlog: true
